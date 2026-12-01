@@ -15,3 +15,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest -q
+      - run: pip install ruff bandit pip-audit
+      - name: Lint
+        run: ruff check
+      - name: Static Security Scan (SAST)
+        run: bandit -r app -q
+      - name: Dependency Vulnerbility Scan (SCA)
+        run: pip-audit -r requirements.txt
