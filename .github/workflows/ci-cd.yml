@@ -20,7 +20,7 @@ jobs:
         run: ruff check
       - name: Static Security Scan (SAST)
         run: bandit -r app -q
-      - name: Dependency Vulnerbility Scan (SCA)
+      - name: Dependency Vulnerability Scan (SCA)
         run: pip-audit -r requirements.txt
   secret-scan:
     runs-on: ubuntu-latest
