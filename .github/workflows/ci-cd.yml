@@ -31,3 +31,28 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  deploy:
+    needs: [test, secret-scan]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Package
+        run: zip -j function.zip app/handler.py
+      - name: Deploy to Lambda
+        run: |
+          aws lambda update-function-code --function-name gh-actions-demo --zip-file fileb://function.zip
+          aws lambda wait function-updated --function-name gh-actions-demo
+      - name: Smoke test
+        run: |
+          aws lambda invoke --function-name gh-actions-demo out.json
+          cat out.json
+          grep -q '"statusCode": 200' out.json
