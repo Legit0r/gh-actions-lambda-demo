@@ -11,3 +11,9 @@ role scoped to a single function, followed by a post-deploy smoke test.
 
 **Next:** Lambda versions + alias for automatic rollback, infrastructure in
 AWS CDK, and CloudWatch error alarms.
+
+## Lessons learned
+- My first OIDC deploy failed with `AssumeRoleWithWebIdentity` denied. I decoded
+  the token claims and found GitHub's `sub` includes immutable owner/repo IDs
+  (`repo:Legit0r@44990920/...`), so I updated the trust policy to match.
+- pytest couldn't import `app` until I set `pythonpath = .` in `pytest.ini`.
