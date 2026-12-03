@@ -60,7 +60,7 @@ jobs:
         run: |
           aws lambda invoke --function-name gh-actions-demo:live out.json
           cat out.json
-          grep -q '"statusCode": 500' out.json
+          grep -q '"statusCode": 200' out.json
       - name: Roll back on failure
         if: failure() && env.PREV != ''
         run: |
