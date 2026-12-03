@@ -1,10 +1,13 @@
 # GitHub Actions CI/CD for AWS Lambda
 Python Lambda with a CI/CD pipeline built in GitHub Actions.
 
-**On every pull request:** 
+**On every pull request:** pytest, ruff linting, Bandit static analysis (SAST),
+and pip-audit dependency scanning (SCA), with gitleaks secret scanning in a
+parallel job. Branch protection requires all checks to pass before merging.
 
-pytest -> ruff linting -> Bandit static analysis (SAST) -> pip-audit dependency scanning (SCA) -> gitleaks secret scanning.
-Branch protection requires all checks to pass before merging to main.
+**On merge to main:** approval-gated deploy to the `production` environment,
+authenticated to AWS with OIDC (no stored keys) using a least-privilege IAM
+role scoped to a single function, followed by a post-deploy smoke test.
 
-**Next:** OIDC-authenticated deploy to AWS Lambda with an approval gate,
-smoke tests, and alias-based rollback.
+**Next:** Lambda versions + alias for automatic rollback, infrastructure in
+AWS CDK, and CloudWatch error alarms.
