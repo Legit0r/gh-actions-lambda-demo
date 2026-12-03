@@ -47,12 +47,22 @@ jobs:
           aws-region: us-east-1
       - name: Package
         run: zip -j function.zip app/handler.py
-      - name: Deploy to Lambda
+      - name: Deploy new version
         run: |
+          PREV=$(aws lambda get-alias --function-name gh-actions-demo --name live --query FunctionVersion --output text)
+          echo "PREV=$PREV" >> "$GITHUB_ENV"
           aws lambda update-function-code --function-name gh-actions-demo --zip-file fileb://function.zip
           aws lambda wait function-updated --function-name gh-actions-demo
+          NEW=$(aws lambda publish-version --function-name gh-actions-demo --query Version --output text)
+          aws lambda update-alias --function-name gh-actions-demo --name live --function-version "$NEW"
+          echo "Deployed version $NEW (previous: $PREV)"
       - name: Smoke test
         run: |
-          aws lambda invoke --function-name gh-actions-demo out.json
+          aws lambda invoke --function-name gh-actions-demo:live out.json
           cat out.json
           grep -q '"statusCode": 200' out.json
+      - name: Roll back on failure
+        if: failure() && env.PREV != ''
+        run: |
+          aws lambda update-alias --function-name gh-actions-demo --name live --function-version "$PREV"
+          echo "Rolled back live to version $PREV"
